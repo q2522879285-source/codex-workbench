@@ -1,0 +1,182 @@
+{
+  "items": [
+    {
+      "id": "work-01",
+      "title": "暮色放映 · 确认开场图",
+      "status": "action",
+      "statusLabel": "今天优先",
+      "summary": "从两个设计方向里定下开场主图。",
+      "nextAction": "从两个设计方向里定下开场主图。",
+      "latestProgress": "从两个设计方向里定下开场主图。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    },
+    {
+      "id": "work-02",
+      "title": "确认放映片单",
+      "status": "reply",
+      "statusLabel": "待回复",
+      "summary": "核对两支短片的放映授权和播放顺序。",
+      "nextAction": "核对两支短片的放映授权和播放顺序。",
+      "latestProgress": "核对两支短片的放映授权和播放顺序。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    },
+    {
+      "id": "work-03",
+      "title": "交付投影版海报",
+      "status": "action",
+      "statusLabel": "可以行动",
+      "summary": "准备两版尺寸，核对字距与留白。",
+      "nextAction": "准备两版尺寸，核对字距与留白。",
+      "latestProgress": "准备两版尺寸，核对字距与留白。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    },
+    {
+      "id": "work-04",
+      "title": "场地技术确认",
+      "status": "waiting",
+      "statusLabel": "等待",
+      "summary": "确认现场音响和投影输入。",
+      "nextAction": "确认现场音响和投影输入。",
+      "latestProgress": "确认现场音响和投影输入。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    },
+    {
+      "id": "work-05",
+      "title": "复核观众指引",
+      "status": "verify",
+      "statusLabel": "核查",
+      "summary": "校对签到时间和入口。",
+      "nextAction": "校对签到时间和入口。",
+      "latestProgress": "校对签到时间和入口。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    },
+    {
+      "id": "work-06",
+      "title": "发布志愿者手册",
+      "status": "action",
+      "statusLabel": "可以行动",
+      "summary": "确认分工，发出内部预演安排。",
+      "nextAction": "确认分工，发出内部预演安排。",
+      "latestProgress": "确认分工，发出内部预演安排。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    },
+    {
+      "id": "work-07",
+      "title": "活动视觉第一轮",
+      "status": "done",
+      "statusLabel": "已完成",
+      "summary": "两种海报方向已准备，可并排对比。",
+      "nextAction": "两种海报方向已准备，可并排对比。",
+      "latestProgress": "两种海报方向已准备，可并排对比。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    },
+    {
+      "id": "work-08",
+      "title": "放映主题定稿",
+      "status": "done",
+      "statusLabel": "已完成",
+      "summary": "本次独立放映以「余光」为主题。",
+      "nextAction": "本次独立放映以「余光」为主题。",
+      "latestProgress": "本次独立放映以「余光」为主题。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    }
+  ],
+  "recentProgress": [
+    {
+      "id": "work-07",
+      "title": "活动视觉第一轮",
+      "status": "done",
+      "statusLabel": "已完成",
+      "summary": "两种海报方向已准备，可并排对比。",
+      "nextAction": "两种海报方向已准备，可并排对比。",
+      "latestProgress": "两种海报方向已准备，可并排对比。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    },
+    {
+      "id": "work-08",
+      "title": "放映主题定稿",
+      "status": "done",
+      "statusLabel": "已完成",
+      "summary": "本次独立放映以「余光」为主题。",
+      "nextAction": "本次独立放映以「余光」为主题。",
+      "latestProgress": "本次独立放映以「余光」为主题。",
+      "updatedAt": "2026-06-14T10:00:00+08:00",
+      "sources": []
+    }
+  ],
+  "backgroundItems": [],
+  "dailyProjects": [
+    {
+      "id": "daily-film",
+      "title": "短片练习 · 雨停之后",
+      "summary": "开场改成雨后的街灯。",
+      "tasks": [
+        {
+          "id": "daily-film-01",
+          "title": "调整短片的镜头顺序",
+          "summary": "开场改成雨后的街灯。",
+          "status": "active"
+        }
+      ],
+      "latest": {
+        "id": "daily-film-01",
+        "title": "调整短片的镜头顺序",
+        "summary": "开场改成雨后的街灯。",
+        "status": "active",
+        "at": "2026-06-14T09:00:00+08:00"
+      }
+    },
+    {
+      "id": "daily-site",
+      "title": "个人网站 · 折叠展厅",
+      "summary": "试一下大图和留白的比例。",
+      "tasks": [
+        {
+          "id": "daily-site-01",
+          "title": "完善作品墙",
+          "summary": "试一下大图和留白的比例。",
+          "status": "active"
+        }
+      ],
+      "latest": {
+        "id": "daily-site-01",
+        "title": "完善作品墙",
+        "summary": "试一下大图和留白的比例。",
+        "status": "active",
+        "at": "2026-06-13T09:00:00+08:00"
+      }
+    },
+    {
+      "id": "daily-photo",
+      "title": "日常摄影 · 城市拾光",
+      "summary": "整理一组暖色系街景。",
+      "tasks": [
+        {
+          "id": "daily-photo-01",
+          "title": "筛选夜景照片",
+          "summary": "整理一组暖色系街景。",
+          "status": "active"
+        }
+      ],
+      "latest": {
+        "id": "daily-photo-01",
+        "title": "筛选夜景照片",
+        "summary": "整理一组暖色系街景。",
+        "status": "active",
+        "at": "2026-06-12T09:00:00+08:00"
+      }
+    }
+  ],
+  "updatedAt": "2026-06-14T10:00:00+08:00",
+  "dailyRevision": "sample",
+  "dataFingerprint": "sample"
+}

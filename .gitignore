@@ -1,0 +1,10 @@
+node_modules/
+.env*
+*.log
+workspace.json
+projects.json
+*-host.pid
+dist/
+coverage/
+playwright-report/
+

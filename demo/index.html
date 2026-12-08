@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Codex 工作台 · 本地演示</title>
+<link rel="stylesheet" href="./style.css">
+<div id="root" data-app-shell-frame="true">
+<nav id="app-shell-sidebar"><button data-demo-dot aria-current="page">工作台</button><button data-demo-new aria-label="New chat">New chat</button></nav>
+<div data-app-shell-main-content-layout="full-bleed">
+<div data-demo-stock hidden><h1>新对话</h1><p>左上角返回工作台</p></div>
+<div data-app-shell-main-content-top-fade>
+<main data-app-shell-focus-area="main" class="main">
+<div class="messages-scroll">
+<div class="message-row self"><p class="message-bubble message-body" data-message-id="m01">暮色放映这周还有哪两件要先定？</p></div>
+<div class="message-row"><p class="message-bubble message-body" data-message-id="m02">先定开场图，再确认片单。场地和放映时间已经确认。</p></div>
+<div class="message-row self"><p class="message-bubble message-body" data-message-id="m03">两张海报放一起看看，顺便把这件事带进对话。</p></div>
+<div class="message-row"><p class="message-bubble message-body" data-message-id="m04">好，资产库里有两版，左边的事项也能直接拉线过来。</p></div>
+</div>
+<div class="composer-wrap"><div class="composer" data-composer-surface-variant="demo" data-composer-radius-variant="demo"><span class="composer-plus" aria-hidden="true">＋</span><div role="textbox" aria-label="发送消息" contenteditable="true" data-composer-markdown></div><button data-demo-send aria-label="发送">↑</button></div></div>
+</main></div></div></div>
+<script type="module" src="./demo.mjs"></script></html>

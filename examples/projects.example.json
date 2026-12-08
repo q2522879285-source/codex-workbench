@@ -1,0 +1,22 @@
+{
+  "projects": [
+    {
+      "id": "screening",
+      "name": "暮色放映",
+      "path": "D:\\Example\\Screening",
+      "face": "work",
+      "scanRoots": [
+        "."
+      ]
+    },
+    {
+      "id": "studio",
+      "name": "折叠展厅",
+      "path": "D:\\Example\\Studio",
+      "face": "daily",
+      "scanRoots": [
+        "."
+      ]
+    }
+  ]
+}
