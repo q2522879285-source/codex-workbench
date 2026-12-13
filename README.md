@@ -1,6 +1,6 @@
 # Codex 工作台
 
-在 Windows 的 Codex 桌面端，把日常、工作和对话放到一个界面里。这个项目是社区自制的增强器，和 OpenAI 官方产品分开维护。
+在 Codex 桌面端，把日常、工作和对话放到一个界面里。Windows 用开源主版；macOS 可试社区适配包。这个项目是社区自制的增强器，和 OpenAI 官方产品分开维护。
 
 - **工作 / 日常**：硬币翻面或天文拨盘切换，两面可以分别设配色和小字。
 - **连线引用**：把事项、文本片段或资产拖向对话，变成引用标签。内容留在草稿里，由你发送。
@@ -25,6 +25,10 @@ npm run demo
 2. 在普通 PowerShell 中进入源码目录，运行 `powershell -NoProfile -File .\windows\start.ps1`。
 3. 应用打开后，点开你的 Dot。停止时在运行窗口按 Ctrl+C，原版 Codex 仍可正常使用。若机器已用兼容的本机调试端口运行应用，可使用 `-AttachOnly -Port <端口>`。
 
+### 界面监修（Windows 主版预览）
+
+打开 Codex 对话，在工作台工具栏点 **监修**，圈出要讨论的区域；点击选区缩略图，或拖到当前对话输入框。只有圈内的 PNG 会加入草稿，不自动发送、不保存截图文件。按 Esc 退出，或点 **重画**。此功能需要桌面宿主，浏览器试玩不显示。
+
 ## 换成自己的内容
 
 默认读取 `%LOCALAPPDATA%\OpenCodexWorkbench\workspace.json`。未创建时显示示例事项、但不会自动打开任何用户目录。将 `examples/workspace.example.json` 复制成自己的清单，再把 `examples/projects.example.json` 复制为同目录下的 `projects.json`，换成你明确要登记的绝对路径。每个目录可指定 `work` 或 `daily`。
@@ -33,10 +37,14 @@ npm run demo
 
 Public build replaces all personal and business integrations with explicit local inputs and fictional examples. It ships no account configuration, chat history, credentials or personal files.
 
+## macOS 社区适配版
+
+**适配协助：热心市民李先生。** [下载社区 Mac 原包](https://github.com/q2522879285-source/codex-workbench/releases/download/v4.1.0/codex-dot-workbench-Mac-2026-12-13.zip)（2026-12-13，独立于 Windows 主版）。解压后读包里的《使用说明.txt》，再从包内启动。请先保存正在做的工作。
+
+原包携带 Apple 芯片版文件夹选择器及其构建源码。包内选择器的最低编译目标为 macOS 27.2；Intel 及更早系统本次未验证。仍需本机官方桌面应用、Codex/Dot 入口与 Node.js（建议 24）。此次对原包做了完整性和静态核查，未在 Mac 上复测实际挂载；Mac 包不含这次加入主版的新监修功能。
+
+该版会打开仅限本机的调试接口。只在可信设备上用，勿把端口暴露到网络；完全关停接口需退出桌面应用。不要公开本机工作台数据目录。
+
+Mac 原包 SHA-256：`b8428c0db62d9ba9ff85770bc96503398260b7134510877ad5d946cc983dff6b`。
+
 MIT · [LICENSE](./LICENSE)
-
-
-
-### Interface review / 界面监修
-
-Open a Codex conversation and click **监修** in the Workbench toolbar. Draw a closed outline around the part of the interface you want to discuss, then drag the selection onto the current composer, or click the selection button. Only the masked PNG is added to the draft; the feature does not send the message or save a screenshot to disk. Press Esc to cancel or choose **重画** to start over. This requires the native desktop host, and is not available in the browser demo.
