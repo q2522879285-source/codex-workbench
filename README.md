@@ -35,3 +35,8 @@ Public build replaces all personal and business integrations with explicit local
 
 MIT · [LICENSE](./LICENSE)
 
+
+
+### Interface review / 界面监修
+
+Open a Codex conversation and click **监修** in the Workbench toolbar. Draw a closed outline around the part of the interface you want to discuss, then drag the selection onto the current composer, or click the selection button. Only the masked PNG is added to the draft; the feature does not send the message or save a screenshot to disk. Press Esc to cancel or choose **重画** to start over. This requires the native desktop host, and is not available in the browser demo.

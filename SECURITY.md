@@ -6,3 +6,4 @@ The Windows adapter attaches only to the official app's loopback renderer. A loc
 
 Assets are read only from folders you opt into. Temporary or sensitive folder classes and links that escape the enrolled root are not traversed. The tool does not send messages for you. Review anything you place into the composer before you send it. External document links open by explicit click. Keep optional system preview tools up to date and open media you trust.
 
+Interface review captures the Codex renderer (not the system desktop) only after you finish drawing a selection. Its temporary viewport image stays in local process memory; the selected PNG can enter the active Codex draft only when you click or drag the selection into the composer. Review the draft before sending.

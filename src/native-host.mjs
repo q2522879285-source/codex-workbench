@@ -230,16 +230,47 @@ async function readAssetRequest(request,session){
   }finally{assetControllers.delete(entry);}
 }
 
+let reviewBusy=false;
+async function captureReview(request,session){
+  if(reviewBusy)throw Error('正在截取监修区域，请稍后重试');
+  reviewBusy=true;
+  try{
+    const active=async()=>{
+      const s=await stateInContext(session);
+      return s?.mounted&&!s.stockView&&s.generation===request.generation&&s.reviewCaptureRequestId===request.requestId;
+    };
+    if(!await active())return;
+    const box=request.asset;
+    const keys=['x','y','width','height','viewportWidth','viewportHeight'];
+    if(!box||!keys.every(k=>Number.isSafeInteger(box[k]))||box.x<0||box.y<0||
+      box.width<14||box.height<14||box.x+box.width>box.viewportWidth||box.y+box.height>box.viewportHeight||
+      box.viewportWidth*box.viewportHeight>16_777_216)throw Error('圈选范围无效');
+    const viewport=async()=>(await session.client.send('Page.getLayoutMetrics',{})).cssVisualViewport;
+    const before=await viewport();
+    if(!before||Math.abs(before.clientWidth-box.viewportWidth)>32||Math.abs(before.clientHeight-box.viewportHeight)>32||
+       Math.abs(before.scale-1)>.035)throw Error('窗口已变化，请重新圈选');
+    if(!await active())return;
+    // Use only the Codex renderer, not the OS screen. The full frame remains in
+    // local process memory and is masked in the originating renderer; only the mask can be pasted.
+    const shot=await session.client.send('Page.captureScreenshot',{format:'jpeg',quality:93,fromSurface:true,captureBeyondViewport:false});
+    const after=await viewport();
+    if(!after||['clientWidth','clientHeight','pageX','pageY','scale'].some(k=>before[k]!==after[k]))
+      throw Error('窗口已变化，请重新圈选');
+    if(typeof shot.data!=='string'||shot.data.length>12_000_000||!/^\/9j\/[A-Za-z0-9+/=]+$/.test(shot.data))throw Error('截图不可用');
+    if(await active())await reply(request,{ok:true,asset:{dataUrl:'data:image/jpeg;base64,'+shot.data}},session);
+  }finally{reviewBusy=false;}
+}
 async function handleBinding(event, sender) {
   if (sender !== client || event.name !== binding || event.executionContextId !== currentContext || typeof event.payload !== 'string' || event.payload.length > 2048) return;
   let request;
   try { request = JSON.parse(event.payload); } catch { return; }
-  if (!request || !/^[A-Za-z0-9_-]{1,100}$/.test(request.requestId || '') || !/^[A-Za-z0-9_-]{1,100}$/.test(request.generation || '') || !['refresh','assetBrowse','assetReference','assetPreview','assetThumb','assetCancel'].includes(request.action)) return;
+  if (!request || !/^[A-Za-z0-9_-]{1,100}$/.test(request.requestId || '') || !/^[A-Za-z0-9_-]{1,100}$/.test(request.generation || '') || !['refresh','assetBrowse','assetReference','assetPreview','assetThumb','assetCancel','reviewCapture'].includes(request.action)) return;
   const requestKey = `${request.generation}:${request.requestId}`;
   if (activeRequests.has(requestKey) || completedRequests.has(requestKey) || activeRequests.size >= 8) return;
   const session = sessionNow();
   activeRequests.add(requestKey);
   try {
+    if(request.action==='reviewCapture'){await captureReview(request,session);return;}
     if(request.action.startsWith('asset')){await readAssetRequest(request,session);return;}
     const state = await stateInContext(session);
     if (!state?.mounted || state.generation !== request.generation) throw new Error('当前Codex界面已切换，请重试');
@@ -275,7 +306,7 @@ async function initialize() {
   const orbitKey=config.orbitKey||chosen.result?.value;
   if(!/^[a-f0-9-]{36}~[a-f0-9]{32}$/i.test(orbitKey||''))return;
   config.orbitKey=orbitKey;
-  const expression = `window.__SOPHIA_SIDEBAR_CONFIG__=${JSON.stringify({orbitKey:config.orbitKey,binding,version:uiHash})};\n${uiSource}`;
+  const expression = `window.__SOPHIA_SIDEBAR_CONFIG__=${JSON.stringify({orbitKey:config.orbitKey,binding,interfaceReview:true,version:uiHash})};\n${uiSource}`;
   const result = await client.send('Runtime.evaluate', {expression, contextId:currentContext, returnByValue:true});
   if(!isCurrent(session))return;
   if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description || 'Sidebar initialization failed');

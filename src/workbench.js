@@ -1787,6 +1787,29 @@
       [data-sophia-console="true"] [data-composer-input-layout] { background:#1b1d19; border-radius:12px; box-shadow:0 0 0 1px #434139; }
       [data-sophia-console="true"] [data-composer-input-layout]:focus-within { box-shadow:0 0 0 1px #887452; }
       .sophia-console-bar { position:absolute; z-index:2; inset:0 0 auto; height:46px; box-sizing:border-box; color:#f2f0e8; background:#151613; border-bottom:1px solid #34352c; display:flex; align-items:center; justify-content:space-between; padding-inline:17px; }
+    .sophia-review-veil{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;color:#f7f5ff;cursor:crosshair;touch-action:none;overflow:hidden;z-index:2147483647}
+    .sophia-review-veil:focus{outline:none}
+    .sophia-review-veil[data-capturing] .sophia-review-hint{visibility:hidden}
+    .sophia-review-veil[data-ready]{pointer-events:none}
+    .sophia-review-veil[data-capturing] svg>path{stroke-width:5}
+    @keyframes sophia-review-in{from{opacity:0;transform:translateY(4px) scale(.985)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:no-preference){.sophia-review-tray{animation:sophia-review-in 180ms cubic-bezier(.22,.76,.28,1) both}}
+    .sophia-review-veil>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+    .sophia-review-veil svg>path{fill:none;stroke:#ccbcff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .sophia-review-hint,.sophia-review-tray{display:flex;align-items:center;gap:12px;color:#fbfaff;background:#1c1a25;border:1px solid #a79acb69;border-radius:13px;padding:8px 10px 8px 14px;box-shadow:0 8px 24px #09070d80;font:13px/1.45 system-ui,sans-serif}
+    .sophia-review-hint{position:absolute;left:50%;top:max(52px,7vh);transform:translateX(-50%);cursor:default}
+    .sophia-review-tray{position:fixed;inset:auto auto 22px 22px;width:max-content;max-width:calc(100vw - 44px);margin:0;z-index:2147483647}
+    .sophia-review-tray:not(:popover-open){display:none}
+    .sophia-review-tray:not([popover]){display:flex}
+    .sophia-review-actions{display:flex;gap:4px;align-items:center}
+    .sophia-review-action,.sophia-review-dismiss,.sophia-review-thumbnail{color:inherit;background:#ffffff12;border:1px solid transparent;border-radius:7px;height:30px;cursor:pointer;padding:0 8px;font:inherit;white-space:nowrap}
+    .sophia-review-dismiss{width:30px;padding:0;font-size:19px;line-height:1}
+    .sophia-review-thumbnail{width:52px;height:38px;cursor:grab;padding:2px;touch-action:none}
+    .sophia-review-thumbnail[data-sophia-ref-moving]{cursor:grabbing}
+    .sophia-review-thumbnail svg{width:24px;height:19px;vertical-align:middle;fill:none;stroke:#cfbeff;stroke-width:1.6;pointer-events:none}
+    :is(.sophia-review-action,.sophia-review-dismiss,.sophia-review-thumbnail):hover{background:#ffffff20}
+    :is(.sophia-review-action,.sophia-review-dismiss,.sophia-review-thumbnail):focus-visible{outline:2px solid #cabaff;outline-offset:2px}
+    .sophia-review-switch[aria-pressed="true"]{background:color-mix(in srgb,var(--desk-accent,#aa91ff) 22%,transparent)}
       .sophia-console-brand,.sophia-console-tools { display:flex; align-items:center; gap:9px; white-space:nowrap; }
       .sophia-console-brand strong { font-size:14px; font-weight:650; }
       .sophia-console-mark { border:1px solid #a98d64; color:#eac48c; width:25px; height:25px; display:grid; place-items:center; border-radius:7px; }
@@ -3516,6 +3539,7 @@
   }
   async function goStock(){
     if(stockView||signalBusy||!isCurrent()||refSend)return;
+    reviewClose(false);
     if(assetPane)closeAssets();
     const target=codexNewChat();
     if(!target){setStatus('没找到 Codex 的「新聊天」入口，仍在当前对话。',true,5500);return;}
@@ -3556,10 +3580,191 @@
     compareToggle.append(element('span','','对比'),compareCount);syncCompareCount();
     compareToggle.setAttribute('data-sophia-compare-toggle','');
     compareToggle.title='把资产或片段拖到这里对比';compareToggle.setAttribute('aria-expanded','false');
-    tools.append(assets,compareToggle,createDeskPalette(root),stock);
+    reviewButton=button('监修','sophia-console-control sophia-review-switch',toggleReviewMode);
+    reviewButton.title='圈选当前界面并加入对话';reviewButton.setAttribute('aria-pressed','false');
+    tools.append(assets,compareToggle, ...(config.interfaceReview?[reviewButton]:[]),createDeskPalette(root),stock);
     bar.append(brand,tools);
     return bar;
   }
+
+  let review=null,reviewButton=null;
+  function reviewClose(focus=true){
+    const r=review;if(!r)return;
+    clearTimeout(r.timer);r.resolve?.(null);
+    review=null;r.abort.abort();r.node.remove();r.tray?.remove();reviewButton?.setAttribute('aria-pressed',String(Boolean(review)));
+    if(focus&&r.opener?.isConnected)r.opener.focus({preventScroll:true});
+  }
+  function reviewComposer(){
+    const draft=refDraft();return draft?.isConnected&&draft.getClientRects().length?draft:null;
+  }
+  function reviewPaste(r){
+    const draft=reviewComposer();
+    if(review!==r||!r.file||!draft||r.sending)return false;
+    r.sending=true;
+    // The active room's native attachment pipeline handles upload and draft storage.
+    const active=draft===r.draft&&location.href===r.url;
+    if(!active){reviewClose(false);return false;}
+    draft.focus({preventScroll:true});
+    const files=new DataTransfer();files.items.add(r.file);
+    const paste=new ClipboardEvent('paste',{bubbles:true,cancelable:true,composed:true,clipboardData:files});
+    draft.dispatchEvent(paste);
+    if(!paste.defaultPrevented){
+      r.sending=false;
+      r.tray?.querySelector('.sophia-review-message')?.replaceChildren('对话没有接收图片，重试一次。');
+      return false;
+    }
+    reviewClose(false);
+    return true;
+  }
+  function reviewPopover(node,container=document.body){
+    node.setAttribute('popover','manual');container.append(node);
+    try{node.showPopover();}catch{node.removeAttribute('popover');}
+  }
+  function reviewTray(r,status){
+    r.tray?.remove();
+    const tray=r.tray=element('aside','sophia-review-tray');
+    tray.setAttribute('aria-label','监修选区');
+    const message=element('div','sophia-review-message',status);
+    message.setAttribute('role','status');
+    const close=button('×','sophia-review-dismiss',()=>reviewClose());close.title='退出监修';close.setAttribute('aria-label','退出监修');
+    const next=button('重画','sophia-review-action',()=>{const opener=r.opener;reviewClose(false);reviewStart(opener);});
+    const actions=element('div','sophia-review-actions');actions.append(next,close);
+    if(r.file){
+      const preview=button('','sophia-review-thumbnail',()=>{if(!reviewComposer())message.textContent='打开当前聊天的输入框后再试。';else reviewPaste(r);});
+      const ns='http://www.w3.org/2000/svg',icon=document.createElementNS(ns,'svg'),outline=document.createElementNS(ns,'path');
+      icon.setAttribute('viewBox','0 0 32 24');icon.setAttribute('aria-hidden','true');
+      outline.setAttribute('d','M6 5C10 1 23 2 27 6C31 11 27 20 20 21C12 22 4 19 4 13C4 9 5 7 6 5Z');
+      icon.append(outline);preview.append(icon);
+      preview.setAttribute('aria-label','拖到对话，或点击加入对话');
+      let drag=null,suppress=false;
+      const stop=(settle=false)=>{
+        const v=drag;drag=null;if(!v)return;
+        removeCableVisual(v,settle);
+        try{preview.releasePointerCapture(v.pointerId);}catch{}
+      };
+      preview.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();suppress=false;}},true);
+      preview.addEventListener('pointerdown',e=>{
+        if(!e.isPrimary||e.button!==0||review!==r)return;
+        suppress=false;
+        const b=preview.getBoundingClientRect();
+        drag={topLayer:true,handle:preview,pointerId:e.pointerId,ox:b.x+b.width/2,oy:b.y+b.height/2,sx:e.clientX,sy:e.clientY,frame:0,moved:false};
+        preview.setPointerCapture(e.pointerId);
+      });
+      const composerAt=(x,y)=>{
+        const draft=reviewComposer(),surface=draft?.closest('[data-composer-surface-variant]')||draft;
+        return surface?.contains(document.elementFromPoint(x,y))?{node:surface}:null;
+      };
+      preview.addEventListener('pointermove',e=>{
+        const v=drag;if(!v||e.pointerId!==v.pointerId)return;
+        v.moved||=Math.hypot(e.clientX-v.sx,e.clientY-v.sy)>=5;
+        if(!v.moved)return;
+        v.x=e.clientX;v.y=e.clientY;
+        if(!v.frame)v.frame=requestAnimationFrame(()=>{v.frame=0;if(drag===v)renderCable(v,v.x,v.y,composerAt(v.x,v.y));});
+      });
+      preview.addEventListener('pointerup',e=>{
+        const v=drag;if(!v||e.pointerId!==v.pointerId)return;
+        const target=v.moved&&composerAt(e.clientX,e.clientY);
+        suppress=v.moved;stop(Boolean(target));
+        if(target)reviewPaste(r);
+      });
+      preview.addEventListener('pointercancel',()=>stop());preview.addEventListener('lostpointercapture',()=>stop());
+      r.abort.signal.addEventListener('abort',()=>stop(),{once:true});
+      tray.append(preview);
+    }
+    tray.append(message,actions);
+    reviewPopover(tray);
+    (r.file?tray.querySelector('button'):next).focus({preventScroll:true});
+  }
+  async function reviewMask(source,points,box){
+    const img=new Image();img.src=source;await img.decode();
+    const sx=img.naturalWidth/box.viewportWidth,sy=img.naturalHeight/box.viewportHeight;
+    if(sx<.45||sy<.45||sx>5||sy>5||Math.abs(sx/sy-1)>.035)throw Error('viewport');
+    const canvas=document.createElement('canvas'),scale=Math.min(1560/box.width,1200/box.height,sx,sy);
+    canvas.width=Math.max(1,Math.round(box.width*scale));canvas.height=Math.max(1,Math.round(box.height*scale));
+    const ctx=canvas.getContext('2d');if(!ctx)throw Error('canvas');
+    ctx.scale(canvas.width/box.width,canvas.height/box.height);
+    ctx.beginPath();
+    points.forEach(([x,y],i)=>i?ctx.lineTo(x-box.x,y-box.y):ctx.moveTo(x-box.x,y-box.y));
+    ctx.closePath();ctx.clip();ctx.drawImage(img,box.x*sx,box.y*sy,box.width*sx,box.height*sy,0,0,box.width,box.height);
+    ctx.lineWidth=4;ctx.lineJoin='round';ctx.strokeStyle='#cfbeff';ctx.stroke();
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw Error('image');
+    return {file:new File([blob],'监修选区.png',{type:blob.type})};
+  }
+  function reviewStart(opener=document.activeElement){
+    if(!isCurrent()||stockView||!config.interfaceReview||!reviewComposer())return false;
+    const node=element('div','sophia-review-veil'),abort=new AbortController(),opt={signal:abort.signal};
+    const r=review={node,abort,opener,draft:reviewComposer(),url:location.href,points:[],pointer:null,capturing:false};node.tabIndex=-1;
+    node.setAttribute('aria-label','监修模式：自由圈选，Esc 退出');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');svg.setAttribute('aria-hidden','true');svg.append(path);
+    const ns='http://www.w3.org/2000/svg',mask=document.createElementNS(ns,'clipPath'),outside=document.createElementNS(ns,'path');
+    mask.id='sophia-review-crop-edge';outside.setAttribute('clip-rule','evenodd');mask.append(outside);svg.append(mask);
+    const hint=element('div','sophia-review-hint');
+    const label=element('span','','拖动圈选画面');const dismiss=button('×','sophia-review-dismiss',()=>reviewClose());dismiss.title='退出监修 (Esc)';dismiss.setAttribute('aria-label','退出监修');
+    hint.append(label,dismiss);node.append(svg,hint);reviewPopover(node);reviewButton?.setAttribute('aria-pressed',String(Boolean(review)));node.focus({preventScroll:true});
+    const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+    const point=e=>[clamp(e.clientX,0,innerWidth),clamp(e.clientY,0,innerHeight)];
+    const render=(closed=false)=>path.setAttribute('d',r.points.map(([x,y],i)=>(i?'L':'M')+x+' '+y).join(' ')+(closed?' Z':''));
+    const clear=()=>{r.pointer=null;r.points=[];path.removeAttribute('d');};
+    node.addEventListener('pointerdown',e=>{
+      if(r.capturing||e.target.closest?.('button')||!e.isPrimary||e.button!==0||r.pointer!==null)return;
+      const entry=reviewButton;
+      const b=entry?.getBoundingClientRect();
+      if(b?.width&&e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom){e.preventDefault();reviewClose();return;}
+      e.preventDefault();e.stopPropagation();r.pointer=e.pointerId;r.points=[point(e)];render();node.setPointerCapture(e.pointerId);
+    },opt);
+    node.addEventListener('pointermove',e=>{
+      if(e.pointerId!==r.pointer)return;
+      const p=point(e),last=r.points.at(-1);
+      if(Math.hypot(p[0]-last[0],p[1]-last[1])<3||r.points.length>=4096)return;
+      r.points.push(p);render();
+    },opt);
+    node.addEventListener('pointercancel',clear,opt);node.addEventListener('lostpointercapture',()=>{if(r.pointer!==null)clear();},opt);
+    node.addEventListener('pointerup',async e=>{
+      if(e.pointerId!==r.pointer)return;
+      r.pointer=null;r.points.push(point(e));
+      const w=innerWidth,h=innerHeight,x=Math.floor(Math.min(...r.points.map(p=>p[0]))),y=Math.floor(Math.min(...r.points.map(p=>p[1]))),
+        width=Math.min(w-x,Math.ceil(Math.max(...r.points.map(p=>p[0])))-x),height=Math.min(h-y,Math.ceil(Math.max(...r.points.map(p=>p[1])))-y);
+      const first=r.points[0],last=r.points.at(-1),endGap=Math.hypot(first[0]-last[0],first[1]-last[1]);
+      const area=Math.abs(r.points.reduce((sum,p,i)=>{const next=r.points[(i+1)%r.points.length];return sum+p[0]*next[1]-next[0]*p[1];},0))/2;
+      if(r.points.length<4||width<14||height<14||area<96||endGap>Math.max(42,Math.hypot(width,height)*.68)){
+        clear();label.textContent='再画一圈，围住要改的位置';return;
+      }
+      render(true);
+      r.capturing=true;
+      node.dataset.capturing='true';
+      // Crop with the outline still visible. Clip it to the exterior so only the UI inside the lasso is captured.
+      outside.setAttribute('d','M-16 -16 H'+(w+16)+' V'+(h+16)+' H-16 Z '+path.getAttribute('d'));
+      path.setAttribute('clip-path','url(#'+mask.id+')');
+      const box={x,y,width,height,viewportWidth:w,viewportHeight:h};
+      const showResult=(status,keepOutline=false)=>{
+        if(keepOutline){node.dataset.ready='true';node.removeAttribute('tabindex');node.setAttribute('aria-hidden','true');}
+        reviewTray(r,status);
+        if(!keepOutline)node.remove();
+      };
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      if(review!==r)return;
+      if(innerWidth!==w||innerHeight!==h||reviewComposer()!==r.draft||location.href!==r.url){showResult('窗口大小变了，重画一次。');return;}
+      const out=await new Promise(resolve=>{
+        r.requestId=crypto.randomUUID();r.resolve=resolve;
+        r.timer=setTimeout(()=>resolve(null),7000);
+        try{window[binding](JSON.stringify({requestId:r.requestId,generation,action:'reviewCapture',asset:box}));}
+        catch{resolve(null);}
+      });
+      if(review!==r)return;
+      clearTimeout(r.timer);r.requestId='';r.resolve=null;
+      if(!out?.ok||!/^data:image\/(?:jpeg|png);base64,/.test(out.asset?.dataUrl||'')){showResult('选区截图失败，重画再试。');return;}
+      try{Object.assign(r,await reviewMask(out.asset.dataUrl,r.points,box));}catch{if(review===r)showResult('选区截图失败，重画再试。');return;}
+      if(review===r){
+        showResult('拖到对话，或点选区按钮',true);
+      }
+    },opt);
+    window.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&!e.isComposing&&e.keyCode!==229){e.preventDefault();e.stopImmediatePropagation();reviewClose();}
+    },{capture:true,signal:abort.signal});
+    return true;
+  }
+  function toggleReviewMode(){if(review){reviewClose();return false;}return reviewStart();}
 
   function bringDailyToChat(title, nextStep = '') {
     closeProjectDrawer(false);
@@ -4037,7 +4242,7 @@
   }
 
   function unmount() {
-    stopRefDrag();clearRefUI();discardAssetPane();
+    reviewClose(false);reviewButton=null;stopRefDrag();clearRefUI();discardAssetPane();
     captureAbort?.abort();captureAbort=null;clearCaptureDrag();closeCaptureBar();closeCompare();compareRows=[];comparePair=[null,null];compareActive=1;captureTargets.clear();document.querySelectorAll('.sophia-cable-settling').forEach(x=>x.remove());
     window.removeEventListener('click',onRefClick,true);
     window.removeEventListener('keydown',onRefKey,true);
@@ -4171,6 +4376,7 @@
   if (appRoot) rootObserver.observe(appRoot, { childList: true });
 
   function onNavigation(event) {
+    if(review&&event.target instanceof Element&&event.target.closest('[data-sidebar-destination],[data-app-action-sidebar-thread-row],[data-thread-title-trigger]'))reviewClose(false);
     const dotButton=event.target?.closest?.('[data-sidebar-destination]');
     if(stockView&&dotButton?.getAttribute('data-sidebar-destination')===destination){
       if(!signalBusy){
@@ -4208,6 +4414,9 @@
   }
   function receive(result) {
     if (!result || result.generation !== generation || !isCurrent()) return false;
+    if(review?.requestId&&result.requestId===review.requestId){
+      review.resolve?.(result);return true;
+    }
     if(receiveAsset(result))return true;
     const requestState = pending.get(result.requestId);
     if (!requestState || requestState.generation !== generation) return false;
@@ -4225,13 +4434,14 @@
   }
 
   document.addEventListener('click', onNavigation, true);
-  window.addEventListener('popstate', scheduleSync);
-  window.addEventListener('hashchange', scheduleSync);
+  function onLocationChange(){reviewClose(false);scheduleSync();}
+  window.addEventListener('popstate', onLocationChange);
+  window.addEventListener('hashchange', onLocationChange);
   window.__sophiaSidebar__ = {
     sync, setData, receive,
     getState() {
       return { mounted: Boolean(isCurrent()), orbitKey, generation, collapsed: root?.dataset.collapsed === 'true',
-        stockView, pending: pending.size, itemCount: Array.isArray(data?.items) ? data.items.length : 0,
+        stockView, reviewCaptureRequestId:review?.requestId||'', pending: pending.size, itemCount: Array.isArray(data?.items) ? data.items.length : 0,
         dataFingerprint: data?.dataFingerprint ?? null, patrolRevision: data?.patrolRevision ?? data?.patRevision ?? null,
         progressCount: root?.dataset.collapsed === 'true' ? 0 : progressEntries().length, deliverySequence: acceptedDeliverySequence,
         updatedAt: data?.updatedAt || null, status: statusMessage, statusError,
@@ -4246,8 +4456,8 @@
       rootObserver.disconnect();
       clearTimeout(navigationTimer);
       document.removeEventListener('click', onNavigation, true);
-      window.removeEventListener('popstate', scheduleSync);
-      window.removeEventListener('hashchange', scheduleSync);
+      window.removeEventListener('popstate', onLocationChange);
+      window.removeEventListener('hashchange', onLocationChange);
       document.getElementById(STYLE_ID)?.remove();
     },
   };
