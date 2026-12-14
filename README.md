@@ -39,12 +39,9 @@ Public build replaces all personal and business integrations with explicit local
 
 ## macOS 社区适配版
 
-**适配协助：热心市民李先生。** [下载社区 Mac 原包](https://github.com/q2522879285-source/codex-workbench/releases/download/v4.1.0/codex-dot-workbench-Mac-2026-12-13.zip)（2026-12-13，独立于 Windows 主版）。解压后读包里的《使用说明.txt》，再从包内启动。请先保存正在做的工作。
+**适配协助：热心市民李先生。** [下载 Mac 社区适配版 v1.0.0](https://github.com/q2522879285-source/codex-workbench/releases/tag/mac-v1.0.0)（2026-12-14，独立于 Windows 主版）。新版带安装脚本，升级会先确认并备份旧程序；首次打开会核对当前账号和本机目录。解压后先读《使用说明.txt》，安装完再启动；启动器可能退出并重开 ChatGPT，请先保存工作。
 
-原包携带 Apple 芯片版文件夹选择器及其构建源码。包内选择器的最低编译目标为 macOS 27.2；Intel 及更早系统本次未验证。仍需本机官方桌面应用、Codex/Dot 入口与 Node.js（建议 24）。此次对原包做了完整性和静态核查，未在 Mac 上复测实际挂载；Mac 包不含这次加入主版的新监修功能。
+需要本机官方 ChatGPT 桌面应用、Codex/Dot 和兼容 Node.js（建议 24）。包内文件夹选择器为 Apple 芯片构建，最低 macOS 27.2；Intel 与更早系统未验证。此次对原包做了完整性和静态核查，未在 Mac 上复测实际挂载。Mac 包不含 Windows 的新监修功能。
 
-该版会打开仅限本机的调试接口。只在可信设备上用，勿把端口暴露到网络；完全关停接口需退出桌面应用。不要公开本机工作台数据目录。
+新版 SHA-256：c240fe423e38388add8035fd56c981ec78cb5d5b323cff4af0ab38471cc9bcd4。[上一个 Mac 包](https://github.com/q2522879285-source/codex-workbench/releases/download/v4.1.0/codex-dot-workbench-Mac-2026-12-13.zip)仍可下载。
 
-Mac 原包 SHA-256：`b8428c0db62d9ba9ff85770bc96503398260b7134510877ad5d946cc983dff6b`。
-
-MIT · [LICENSE](./LICENSE)
